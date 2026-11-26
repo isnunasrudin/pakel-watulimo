@@ -4,16 +4,22 @@
 @section('meta_description', 'Layanan publik dan tautan penting '.$villageSettings->village_name.', Kecamatan '.$villageSettings->district_name.'.')
 @section('canonical', route('pages.services'))
 
+@php
+    $breadcrumbs = [
+        ['label' => 'Beranda', 'url' => route('home'), 'current' => false],
+        ['label' => 'Layanan', 'url' => route('pages.services'), 'current' => true],
+    ];
+@endphp
+@push('head')
+    @include('partials.breadcrumbs-jsonld', ['items' => $breadcrumbs])
+@endpush
+
 @section('content')
 @include('partials.home.navbar')
 
 <main class="bg-gray-50 py-10 md:py-14">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-      <a href="{{ route('home') }}" class="transition hover:text-green-700">Beranda</a>
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <span aria-current="page" class="text-gray-700">Layanan</span>
-    </nav>
+    <x-breadcrumbs :items="$breadcrumbs" margin="mb-5" />
 
     <header class="mb-8">
       <span class="badge mb-3 bg-amber-100 text-amber-700">Layanan Publik</span>

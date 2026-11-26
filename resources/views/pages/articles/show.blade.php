@@ -9,16 +9,16 @@
 @php
     $villageSettings = app(\App\Services\VillageProfileService::class)->settings();
     $publishedAt = $article->published_at ?? $article->created_at;
-    $articleBreadcrumbs = [
-        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Berita', 'item' => route('articles.index')],
+    $breadcrumbs = [
+        ['label' => 'Beranda', 'url' => route('home'), 'current' => false],
+        ['label' => 'Berita', 'url' => route('articles.index'), 'current' => false],
     ];
 
     if ($article->category) {
-        $articleBreadcrumbs[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $article->category->name, 'item' => route('categories.show', $article->category)];
+        $breadcrumbs[] = ['label' => $article->category->name, 'url' => route('categories.show', $article->category), 'current' => false];
     }
 
-    $articleBreadcrumbs[] = ['@type' => 'ListItem', 'position' => count($articleBreadcrumbs) + 1, 'name' => $article->title, 'item' => route('articles.show', $article)];
+    $breadcrumbs[] = ['label' => $article->title, 'url' => route('articles.show', $article), 'current' => true];
 
     $articleStructuredData = [
         '@context' => 'https://schema.org',
@@ -47,10 +47,6 @@
                 'inLanguage' => 'id-ID',
                 'url' => route('articles.show', $article),
             ], static fn (mixed $value): bool => filled($value)),
-            [
-                '@type' => 'BreadcrumbList',
-                'itemListElement' => $articleBreadcrumbs,
-            ],
         ],
     ];
 @endphp
@@ -65,6 +61,7 @@
     <meta property="article:section" content="{{ $article->category->name }}">
 @endif
 <script type="application/ld+json">{!! json_encode($articleStructuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@include('partials.breadcrumbs-jsonld', ['items' => $breadcrumbs])
 @endpush
 
 @section('content')
@@ -72,17 +69,7 @@
 
 <main class="bg-white py-10 md:bg-gray-50 md:py-14">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-      <a href="{{ route('home') }}" class="transition hover:text-green-700">Beranda</a>
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <a href="{{ route('articles.index') }}" class="transition hover:text-green-700">Berita</a>
-      @if ($article->category)
-        <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-        <a href="{{ route('categories.show', $article->category) }}" class="transition hover:text-green-700">{{ $article->category->name }}</a>
-      @endif
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <span aria-current="page" class="text-gray-700">Artikel</span>
-    </nav>
+    <x-breadcrumbs :items="$breadcrumbs" margin="mb-6" />
 
     <div class="grid gap-6 lg:grid-cols-3">
       <div class="min-w-0 lg:col-span-2">

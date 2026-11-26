@@ -4,16 +4,22 @@
 @section('meta_description', $villageSettings->description ?: 'Profil '.$villageSettings->village_name.', Kecamatan '.$villageSettings->district_name.', Kabupaten '.$villageSettings->regency_name.'.')
 @section('canonical', route('pages.profile'))
 
+@php
+    $breadcrumbs = [
+        ['label' => 'Beranda', 'url' => route('home'), 'current' => false],
+        ['label' => 'Profil Desa', 'url' => route('pages.profile'), 'current' => true],
+    ];
+@endphp
+@push('head')
+    @include('partials.breadcrumbs-jsonld', ['items' => $breadcrumbs])
+@endpush
+
 @section('content')
 @include('partials.home.navbar')
 
 <main class="bg-gray-50 py-10 md:py-14">
   <div class="mx-auto max-w-7xl space-y-10 px-4 md:px-6">
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-gray-500">
-      <a href="{{ route('home') }}" class="transition hover:text-green-700">Beranda</a>
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <span aria-current="page" class="text-gray-700">Profil Desa</span>
-    </nav>
+    <x-breadcrumbs :items="$breadcrumbs" margin="" />
 
     <header class="rounded-2xl bg-white p-6 shadow-sm md:p-10">
       <span class="badge mb-3 bg-amber-100 text-amber-700">Tentang Kami</span>

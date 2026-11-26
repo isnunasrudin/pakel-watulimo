@@ -5,18 +5,23 @@
 @section('canonical', route('gallery.album', $album))
 @section('og_image', url($album->coverUrl()))
 
+@php
+    $breadcrumbs = [
+        ['label' => 'Beranda', 'url' => route('home'), 'current' => false],
+        ['label' => 'Galeri Foto', 'url' => route('gallery.photos'), 'current' => false],
+        ['label' => $album->title, 'url' => route('gallery.album', $album), 'current' => true],
+    ];
+@endphp
+@push('head')
+    @include('partials.breadcrumbs-jsonld', ['items' => $breadcrumbs])
+@endpush
+
 @section('content')
 @include('partials.home.navbar')
 
 <main class="bg-gray-50 py-10 md:py-14">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-      <a href="{{ route('home') }}" class="transition hover:text-green-700">Beranda</a>
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <a href="{{ route('gallery.photos') }}" class="transition hover:text-green-700">Galeri Foto</a>
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <span aria-current="page" class="text-gray-700">{{ $album->title }}</span>
-    </nav>
+    <x-breadcrumbs :items="$breadcrumbs" margin="mb-5" />
 
     <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>

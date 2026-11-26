@@ -5,16 +5,22 @@
 @section('canonical', route('pages.show', $page))
 @section('og_image', $page->coverUrl() ? url($page->coverUrl()) : '')
 
+@php
+    $breadcrumbs = [
+        ['label' => 'Beranda', 'url' => route('home'), 'current' => false],
+        ['label' => $page->title, 'url' => route('pages.show', $page), 'current' => true],
+    ];
+@endphp
+@push('head')
+    @include('partials.breadcrumbs-jsonld', ['items' => $breadcrumbs])
+@endpush
+
 @section('content')
 @include('partials.home.navbar')
 
 <main class="bg-white py-10 md:bg-gray-50 md:py-14">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-      <a href="{{ route('home') }}" class="transition hover:text-green-700">Beranda</a>
-      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-      <span aria-current="page" class="text-gray-700">{{ $page->title }}</span>
-    </nav>
+    <x-breadcrumbs :items="$breadcrumbs" margin="mb-6" />
 
     <div class="grid gap-6 lg:grid-cols-3">
       <div class="min-w-0 lg:col-span-2">
